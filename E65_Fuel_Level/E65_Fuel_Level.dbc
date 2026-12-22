@@ -1,0 +1,75 @@
+VERSION ""
+
+
+NS_ :
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: KOMB65 PM_65 ZGM
+
+
+BO_ 816 KOMB_Kilometerstand_Reichweite: 8 KOMB65
+ SG_ Odometer : 0|24@1+ (1,0) [0|16777214] "km" PM_65,ZGM
+ SG_ FuelLevel_Total_Damped : 24|8@1+ (1,0) [0|254] "L" PM_65,ZGM
+ SG_ FuelLevel_Sender_Left : 32|8@1+ (0.5,0) [0|127] "L" PM_65,ZGM
+ SG_ FuelLevel_Sender_Right : 40|8@1+ (0.5,0) [0|127] "L" PM_65,ZGM
+ SG_ FuelReserve_Warning : 48|2@1+ (1,0) [0|3] "" PM_65,ZGM
+ SG_ Cluster_Status_B6_32 : 50|2@1+ (1,0) [0|3] "" PM_65,ZGM
+ SG_ DrivingRange : 52|12@1+ (1,0) [0|4094] "km" PM_65,ZGM
+
+BO_ 785 KOMB_Nachtankmenge: 2 KOMB65
+ SG_ RefuelAmount : 0|12@1+ (0.1,0) [0|409.4] "L" ZGM
+
+
+CM_ BU_ KOMB65 "BMW E65/E66 Instrument Cluster (MPC555 PowerPC) - reads left/right fuel tank senders directly via QADC64 and broadcasts fuel level on K-CAN 100 kbps";
+CM_ BU_ PM_65 "BMW E65/E66 Power Module (MC9S12 Star12) - does NOT read fuel tank senders; receives 0x330 on K-CAN";
+CM_ BU_ ZGM "BMW E65/E66 Central Gateway Module";
+CM_ BO_ 816 "0x330 Kilometerstand/Reichweite - K-CAN 100 kbps, 10 s cyclic + event-driven on >=2 km odometer or range change. No counter or checksum.";
+CM_ SG_ 816 Odometer "Total vehicle odometer in km (1 km/LSB, 24-bit LE). 0xFFFFFF (16777215) = SNA.";
+CM_ SG_ 816 FuelLevel_Total_Damped "Damped total displayed fuel tank volume in litres (1.0 L/LSB). 0xFF (255) = SNA/sensor fault.";
+CM_ SG_ 816 FuelLevel_Sender_Left "Left tank sender (Hebelgeber 2 / links) in litres (0.5 L/LSB). 0xFF (255) = SNA/sensor fault.";
+CM_ SG_ 816 FuelLevel_Sender_Right "Right tank sender (Hebelgeber 1 / rechts) in litres (0.5 L/LSB). 0xFF (255) = SNA/sensor fault.";
+CM_ SG_ 816 FuelReserve_Warning "Fuel reserve warning state: 0=Normal, 1=Reserve Active.";
+CM_ SG_ 816 Cluster_Status_B6_32 "2-bit cluster status flag sourced from RAM 0x403928 (0 or 1).";
+CM_ SG_ 816 DrivingRange "Estimated driving range in km (1 km/LSB, 12-bit LE across Byte 6[7:4] and Byte 7). 0xFFF (4095) = SNA.";
+CM_ BO_ 785 "0x311 Nachtankmenge - K-CAN 100 kbps, event-driven refuel burst (11 ticks at 200 ms on refuel detection, then returns to 0xFFF SNA). No counter or checksum.";
+CM_ SG_ 785 RefuelAmount "Detected refuel volume delta in litres (0.1 L/LSB, 12-bit LE). 0xFFF (4095) = Idle/SNA. Byte 1[7:4] unused (0xF).";
+
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 60000;
+BA_DEF_ BO_ "GenMsgSendType" ENUM "Cyclic","Event","CyclicIfActive";
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_DEF_DEF_ "GenMsgSendType" "Cyclic";
+BA_ "GenMsgCycleTime" BO_ 816 10000;
+BA_ "GenMsgSendType" BO_ 816 0;
+BA_ "GenMsgCycleTime" BO_ 785 200;
+BA_ "GenMsgSendType" BO_ 785 1;
+
+VAL_ 816 FuelReserve_Warning 0 "Normal" 1 "Reserve_Active" ;
